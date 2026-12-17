@@ -1,81 +1,62 @@
 import { useState } from 'react';
-import { getToday } from '../utils/dates';
-import { SLOTS } from '../utils/slots';
-import { validateReading } from '../utils/validateReading';
+import { api } from '../utils/api';
+import { SLOTS, getToday } from '../utils/helpers';
 
-// Used for both add and edit. When "reading" is passed the form is in edit mode.
-export default function ReadingForm({ reading, onSave, onCancel }) {
-  const [date, setDate] = useState(reading?.date ?? getToday());
-  const [slot, setSlot] = useState(reading?.slot ?? SLOTS[0].id);
-  const [value, setValue] = useState(reading?.value ?? '');
+// "reading" is passed only when editing
+export default function ReadingForm({ reading, onSaved, onCancel }) {
+  const [date, setDate] = useState(reading ? reading.date : getToday());
+  const [slot, setSlot] = useState(reading ? reading.slot : 'morning');
+  const [value, setValue] = useState(reading ? reading.value : '');
   const [error, setError] = useState('');
-  const [saving, setSaving] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
-
-    const message = validateReading({ date, value });
-    setError(message || '');
-    if (message) return;
-
-    setSaving(true);
     try {
-      await onSave({ date, slot, value: Number(value) });
+      if (reading) {
+        await api(`/readings/${reading.id}`, 'PUT', { date, slot, value });
+      } else {
+        await api('/readings', 'POST', { date, slot, value });
+      }
       setValue('');
+      setError('');
+      onSaved();
     } catch (err) {
       setError(err.message);
     }
-    setSaving(false);
   }
 
+  // noValidate: show our own error messages instead of the browser's
   return (
     <form className="card" onSubmit={handleSubmit} noValidate>
       <h2>{reading ? 'Edit reading' : 'Add reading'}</h2>
-
       <div className="form-row">
-        <div>
-          <label htmlFor="date">Date</label>
+        <label>
+          Date
           <input
-            id="date"
             type="date"
             max={getToday()}
             value={date}
             onChange={(e) => setDate(e.target.value)}
           />
-        </div>
-        <div>
-          <label htmlFor="slot">Time slot</label>
-          <select id="slot" value={slot} onChange={(e) => setSlot(e.target.value)}>
-            {SLOTS.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.label}
-              </option>
+        </label>
+        <label>
+          Time slot
+          <select value={slot} onChange={(e) => setSlot(e.target.value)}>
+            {Object.keys(SLOTS).map((key) => (
+              <option key={key} value={key}>{SLOTS[key]}</option>
             ))}
           </select>
-        </div>
-        <div>
-          <label htmlFor="value">Glucose (mg/dl)</label>
-          <input
-            id="value"
-            type="number"
-            placeholder="40 - 600"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-          />
-        </div>
-        <div className="form-actions">
-          <button type="submit" disabled={saving}>
-            {reading ? 'Save' : 'Add'}
-          </button>
-          {reading && (
-            <button type="button" className="secondary" onClick={onCancel}>
-              Cancel
-            </button>
-          )}
-        </div>
+        </label>
+        <label>
+          Glucose (mg/dl)
+          <input type="number" value={value} onChange={(e) => setValue(e.target.value)} />
+        </label>
+        <button>{reading ? 'Save' : 'Add'}</button>
+        {reading && (
+          <button type="button" className="secondary" onClick={onCancel}>Cancel</button>
+        )}
       </div>
-
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && <p className="error">{error}</p>}
     </form>
   );
 }

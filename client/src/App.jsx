@@ -1,33 +1,33 @@
 import { useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar';
+import ReportView from './components/ReportView';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ReadingsPage from './pages/ReadingsPage';
-import ReportsPage from './pages/ReportsPage';
 import MyDoctorPage from './pages/MyDoctorPage';
 import PatientsPage from './pages/PatientsPage';
-import { getSession, saveSession, clearSession } from './utils/session';
 
 export default function App() {
-  const [user, setUser] = useState(getSession()?.user ?? null);
+  const [user, setUser] = useState(JSON.parse(localStorage.getItem('user')));
 
-  function handleLogin(session) {
-    saveSession(session);
-    setUser(session.user);
+  function handleLogin({ token, user }) {
+    localStorage.setItem('token', token);
+    localStorage.setItem('user', JSON.stringify(user));
+    setUser(user);
   }
 
   function handleLogout() {
-    clearSession();
+    localStorage.clear();
     setUser(null);
   }
 
   if (!user) {
     return (
       <Routes>
-        <Route path="/login" element={<LoginPage onLogin={handleLogin} />} />
         <Route path="/register" element={<RegisterPage onLogin={handleLogin} />} />
-        <Route path="*" element={<Navigate to="/login" replace />} />
+        <Route path="/login" element={<LoginPage onLogin={handleLogin} />} />
+        <Route path="*" element={<Navigate to="/login" />} />
       </Routes>
     );
   }
@@ -35,18 +35,15 @@ export default function App() {
   return (
     <>
       <Navbar user={user} onLogout={handleLogout} />
-      <main className="container">
+      <main>
         {user.role === 'doctor' ? (
-          <Routes>
-            <Route path="/patients" element={<PatientsPage />} />
-            <Route path="*" element={<Navigate to="/patients" replace />} />
-          </Routes>
+          <PatientsPage />
         ) : (
           <Routes>
             <Route path="/readings" element={<ReadingsPage />} />
-            <Route path="/reports" element={<ReportsPage />} />
+            <Route path="/reports" element={<ReportView basePath="/reports" />} />
             <Route path="/my-doctor" element={<MyDoctorPage />} />
-            <Route path="*" element={<Navigate to="/readings" replace />} />
+            <Route path="*" element={<Navigate to="/readings" />} />
           </Routes>
         )}
       </main>

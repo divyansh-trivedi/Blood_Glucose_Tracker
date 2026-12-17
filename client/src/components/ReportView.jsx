@@ -1,16 +1,9 @@
 import { useEffect, useState } from 'react';
 import ReadingsChart from './ReadingsChart';
 import { api } from '../utils/api';
-import { formatDate, getToday } from '../utils/dates';
-import { getSlotLabel } from '../utils/slots';
+import { SLOTS, formatDate, getToday } from '../utils/helpers';
 
-const REPORT_TYPES = [
-  { id: 'daily', label: 'Daily' },
-  { id: 'month-to-date', label: 'Month to date' },
-  { id: 'monthly', label: 'Previous month' },
-];
-
-// basePath is the API path of the reports, e.g. "/reports"
+// basePath is "/reports" for a patient, or "/doctor/patients/:id/reports" for a doctor
 export default function ReportView({ basePath }) {
   const [type, setType] = useState('daily');
   const [date, setDate] = useState(getToday());
@@ -18,113 +11,72 @@ export default function ReportView({ basePath }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!date) return;
-
-    // ignore the response if the user has already switched to another report
-    let ignore = false;
+    setReport(null);
+    setError('');
     api(`${basePath}/${type}?date=${date}`)
-      .then((data) => {
-        if (ignore) return;
-        setReport(data);
-        setError('');
-      })
-      .catch((err) => {
-        if (!ignore) setError(err.message);
-      });
-
-    return () => {
-      ignore = true;
-    };
+      .then(setReport)
+      .catch((err) => setError(err.message));
   }, [basePath, type, date]);
 
   return (
-    <section className="card">
-      <div className="report-controls">
-        <div>
-          <label htmlFor="report-date">Date</label>
+    <div className="card">
+      <h2>Reports</h2>
+      <div className="form-row">
+        <label>
+          Date
           <input
-            id="report-date"
             type="date"
             max={getToday()}
             value={date}
             onChange={(e) => setDate(e.target.value)}
           />
-        </div>
-        <div className="tabs">
-          {REPORT_TYPES.map((t) => (
-            <button
-              key={t.id}
-              className={t.id === type ? '' : 'secondary'}
-              aria-pressed={t.id === type}
-              onClick={() => setType(t.id)}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+        </label>
+        <label>
+          Report
+          <select value={type} onChange={(e) => setType(e.target.value)}>
+            <option value="daily">Daily</option>
+            <option value="month-to-date">Month to date</option>
+            <option value="monthly">Monthly (previous month)</option>
+          </select>
+        </label>
       </div>
 
-      {error && <p className="error" role="alert">{error}</p>}
-      {report && !error && <ReportResult report={report} />}
-    </section>
-  );
-}
+      {error && <p className="error">{error}</p>}
 
-function ReportResult({ report }) {
-  const isDaily = report.type === 'daily';
+      {report && (
+        <h3>
+          {formatDate(report.from)}
+          {type !== 'daily' && ` - ${formatDate(report.to)}`}
+        </h3>
+      )}
 
-  return (
-    <>
-      <h2>
-        {formatDate(report.from)}
-        {!isDaily && ` - ${formatDate(report.to)}`}
-      </h2>
+      {report && report.count === 0 && <p>No readings for this period.</p>}
 
-      {report.count === 0 ? (
-        <p className="empty">No readings for this period.</p>
-      ) : (
+      {report && report.count > 0 && (
         <>
           <div className="stats">
-            <Stat label="Highest" value={report.highest} unit="mg/dl" />
-            <Stat label="Lowest" value={report.lowest} unit="mg/dl" />
-            <Stat label="Average" value={report.average.toFixed(1)} unit="mg/dl" />
-            <Stat label="Readings" value={report.count} />
+            <div>Highest <strong>{report.highest}</strong></div>
+            <div>Lowest <strong>{report.lowest}</strong></div>
+            <div>Average <strong>{report.average}</strong></div>
+            <div>Readings <strong>{report.count}</strong></div>
           </div>
 
-          {!isDaily && (
-            <ReadingsChart readings={report.readings} from={report.from} to={report.to} />
-          )}
-
-          {isDaily && (
+          {type === 'daily' ? (
             <table>
-              <thead>
-                <tr>
-                  <th>Slot</th>
-                  <th>mg/dl</th>
-                </tr>
-              </thead>
               <tbody>
                 {report.readings.map((reading) => (
                   <tr key={reading.id}>
-                    <td>{getSlotLabel(reading.slot)}</td>
-                    <td>{reading.value}</td>
+                    <td>{SLOTS[reading.slot]}</td>
+                    <td>{reading.value} mg/dl</td>
                   </tr>
                 ))}
               </tbody>
             </table>
+          ) : (
+            <ReadingsChart report={report} />
           )}
         </>
       )}
-    </>
-  );
-}
-
-function Stat({ label, value, unit }) {
-  return (
-    <div className="stat">
-      <span className="muted">{label}</span>
-      <strong>{value}</strong>
-      <span className="muted">{unit}</span>
     </div>
   );
 }

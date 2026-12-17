@@ -9,7 +9,6 @@ export default function LoginPage({ onLogin }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setError('');
     try {
       onLogin(await api('/auth/login', 'POST', { email, password }));
     } catch (err) {
@@ -18,28 +17,19 @@ export default function LoginPage({ onLogin }) {
   }
 
   return (
-    <div className="auth-page">
-      <form className="card" onSubmit={handleSubmit} noValidate>
-        <h1>Sweety</h1>
-        <p className="muted">Log in to track your blood glucose.</p>
-
-        <label htmlFor="email">Email</label>
-        <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-
-        <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-
-        {error && <p className="error" role="alert">{error}</p>}
-        <button type="submit">Log in</button>
-        <p className="muted">
-          New here? <Link to="/register">Create an account</Link>
-        </p>
-      </form>
-    </div>
+    <form className="card auth-form" onSubmit={handleSubmit}>
+      <h1>Sweety</h1>
+      <label>
+        Email
+        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      </label>
+      <label>
+        Password
+        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+      </label>
+      {error && <p className="error">{error}</p>}
+      <button>Log in</button>
+      <p>New here? <Link to="/register">Create an account</Link></p>
+    </form>
   );
 }

@@ -12,7 +12,6 @@ export default function RegisterPage({ onLogin }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setError('');
     try {
       onLogin(await api('/auth/register', 'POST', form));
     } catch (err) {
@@ -21,38 +20,30 @@ export default function RegisterPage({ onLogin }) {
   }
 
   return (
-    <div className="auth-page">
-      <form className="card" onSubmit={handleSubmit} noValidate>
-        <h1>Create account</h1>
-
-        <label htmlFor="name">Name</label>
-        <input id="name" name="name" value={form.name} onChange={handleChange} />
-
-        <label htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" value={form.email} onChange={handleChange} />
-
-        <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          placeholder="At least 6 characters"
-          value={form.password}
-          onChange={handleChange}
-        />
-
-        <label htmlFor="role">I am a</label>
-        <select id="role" name="role" value={form.role} onChange={handleChange}>
+    <form className="card auth-form" onSubmit={handleSubmit}>
+      <h1>Create account</h1>
+      <label>
+        Name
+        <input name="name" value={form.name} onChange={handleChange} />
+      </label>
+      <label>
+        Email
+        <input name="email" type="email" value={form.email} onChange={handleChange} />
+      </label>
+      <label>
+        Password
+        <input name="password" type="password" value={form.password} onChange={handleChange} />
+      </label>
+      <label>
+        I am a
+        <select name="role" value={form.role} onChange={handleChange}>
           <option value="patient">Patient</option>
           <option value="doctor">Doctor</option>
         </select>
-
-        {error && <p className="error" role="alert">{error}</p>}
-        <button type="submit">Sign up</button>
-        <p className="muted">
-          Already have an account? <Link to="/login">Log in</Link>
-        </p>
-      </form>
-    </div>
+      </label>
+      {error && <p className="error">{error}</p>}
+      <button>Sign up</button>
+      <p>Already have an account? <Link to="/login">Log in</Link></p>
+    </form>
   );
 }

@@ -2,10 +2,9 @@ import { useEffect, useState } from 'react';
 import ReportView from '../components/ReportView';
 import { api } from '../utils/api';
 
-// Home page of a doctor account
 export default function PatientsPage() {
-  const [patients, setPatients] = useState(null);
-  const [selected, setSelected] = useState(null);
+  const [patients, setPatients] = useState([]);
+  const [selectedId, setSelectedId] = useState(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -16,39 +15,28 @@ export default function PatientsPage() {
 
   return (
     <>
-      <section className="card">
+      <div className="card">
         <h2>My patients</h2>
-        {error && <p className="error" role="alert">{error}</p>}
-        {patients?.length === 0 && (
-          <p className="empty">
-            No patients yet. Patients can add you from their &quot;My doctor&quot; page.
-          </p>
-        )}
-        {patients?.length > 0 && (
-          <table>
-            <tbody>
-              {patients.map((patient) => (
-                <tr key={patient.id}>
-                  <td>{patient.name}</td>
-                  <td>{patient.email}</td>
-                  <td className="row-actions">
-                    <button className="link-button" onClick={() => setSelected(patient)}>
-                      View reports
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+        {error && <p className="error">{error}</p>}
+        {patients.length === 0 && !error && <p>No patients have added you yet.</p>}
+        <table>
+          <tbody>
+            {patients.map((patient) => (
+              <tr key={patient.id}>
+                <td>{patient.name}</td>
+                <td>{patient.email}</td>
+                <td>
+                  <button className="link" onClick={() => setSelectedId(patient.id)}>
+                    View reports
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
-      {selected && (
-        <>
-          <h2>Reports of {selected.name}</h2>
-          <ReportView key={selected.id} basePath={`/doctor/patients/${selected.id}/reports`} />
-        </>
-      )}
+      {selectedId && <ReportView basePath={`/doctor/patients/${selectedId}/reports`} />}
     </>
   );
 }
