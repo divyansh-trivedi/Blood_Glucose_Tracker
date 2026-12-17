@@ -34,10 +34,16 @@ function buildChartData(readings, from, to) {
   return rows;
 }
 
+// keeps the legend and tooltip in time-of-day order (default is alphabetical)
+const bySlot = (item) => SLOTS.findIndex((slot) => slot.id === item.dataKey);
+
 export default function ReadingsChart({ readings, from, to }) {
   return (
     <ResponsiveContainer width="100%" height={320}>
-      <LineChart data={buildChartData(readings, from, to)} margin={{ left: 0, right: 16 }}>
+      <LineChart
+        data={buildChartData(readings, from, to)}
+        margin={{ top: 12, left: 0, right: 16 }}
+      >
         <CartesianGrid vertical={false} stroke="#e6e9ed" />
         <XAxis dataKey="date" tickFormatter={formatShortDate} minTickGap={24} fontSize={12} />
         <YAxis
@@ -45,8 +51,15 @@ export default function ReadingsChart({ readings, from, to }) {
           fontSize={12}
           label={{ value: 'mg/dl', angle: -90, position: 'insideLeft', fontSize: 12 }}
         />
-        <Tooltip labelFormatter={formatShortDate} itemStyle={{ color: '#1f2933' }} />
-        <Legend formatter={(label) => <span className="legend-label">{label}</span>} />
+        <Tooltip
+          labelFormatter={formatShortDate}
+          itemStyle={{ color: '#1f2933' }}
+          itemSorter={bySlot}
+        />
+        <Legend
+          itemSorter={bySlot}
+          formatter={(label) => <span className="legend-label">{label}</span>}
+        />
         {SLOTS.map((slot) => (
           <Line
             key={slot.id}
