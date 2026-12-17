@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import ReadingsChart from './ReadingsChart';
 import { api } from '../utils/api';
 import { formatDate, getToday } from '../utils/dates';
 import { getSlotLabel } from '../utils/slots';
@@ -89,6 +90,10 @@ function ReportResult({ report }) {
             <Stat label="Average" value={report.average.toFixed(1)} unit="mg/dl" />
             <Stat label="Readings" value={report.count} />
           </div>
+
+          {!isDaily && (
+            <ReadingsChart readings={report.readings} from={report.from} to={report.to} />
+          )}
 
           {isDaily && (
             <table>

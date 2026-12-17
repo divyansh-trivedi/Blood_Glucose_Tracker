@@ -239,3 +239,8 @@ th {
 .stat strong {
   font-size: 1.6rem;
 }
+
+.legend-label {
+  color: #1f2933;
+  font-size: 0.875rem;
+}
