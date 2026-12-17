@@ -6,6 +6,7 @@ export default function Navbar({ user, onLogout }) {
       <span className="brand">Sweety</span>
       <nav>
         <NavLink to="/readings">Readings</NavLink>
+        <NavLink to="/reports">Reports</NavLink>
       </nav>
       <div className="navbar-user">
         <span>Hi, {user.name}</span>

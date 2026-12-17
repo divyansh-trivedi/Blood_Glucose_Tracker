@@ -4,6 +4,7 @@ import Navbar from './components/Navbar';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ReadingsPage from './pages/ReadingsPage';
+import ReportsPage from './pages/ReportsPage';
 import { getSession, saveSession, clearSession } from './utils/session';
 
 export default function App() {
@@ -35,6 +36,7 @@ export default function App() {
       <main className="container">
         <Routes>
           <Route path="/readings" element={<ReadingsPage />} />
+          <Route path="/reports" element={<ReportsPage />} />
           <Route path="*" element={<Navigate to="/readings" replace />} />
         </Routes>
       </main>
