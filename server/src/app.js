@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const authRoutes = require('./routes/auth');
 const readingRoutes = require('./routes/readings');
+const reportRoutes = require('./routes/reports');
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.use((req, res, next) => {
 
 app.use('/auth', authRoutes);
 app.use('/readings', readingRoutes);
+app.use('/reports', reportRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Not found.' });
