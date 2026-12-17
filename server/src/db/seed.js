@@ -5,6 +5,7 @@ const { getToday } = require('../utils/dates');
 const { getDateRange } = require('../utils/reports');
 
 const DEMO_EMAIL = 'demo@sweety.com';
+const DOCTOR_EMAIL = 'doctor@sweety.com';
 const DEMO_PASSWORD = 'demo1234';
 
 // realistic range for each slot
@@ -17,13 +18,14 @@ const RANGES = {
 
 const randomBetween = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 
-async function createUser(name, email) {
-  // remove the old demo user first, so the script can be run again
+async function createUser(name, email, role, doctorId = null) {
+  // remove the old demo account first, so the script can be run again
   await pool.query('DELETE FROM users WHERE email = $1', [email]);
   const hash = await bcrypt.hash(DEMO_PASSWORD, 10);
   const { rows } = await pool.query(
-    'INSERT INTO users (name, email, password_hash) VALUES ($1, $2, $3) RETURNING id',
-    [name, email, hash]
+    `INSERT INTO users (name, email, password_hash, role, doctor_id)
+     VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+    [name, email, hash, role, doctorId]
   );
   return rows[0].id;
 }
@@ -56,9 +58,12 @@ async function addReadings(userId) {
 
 async function seed() {
   await createTables();
-  const userId = await createUser('Demo Patient', DEMO_EMAIL);
+  const doctorId = await createUser('Dr. Mehta', DOCTOR_EMAIL, 'doctor');
+  const userId = await createUser('Demo Patient', DEMO_EMAIL, 'patient', doctorId);
   const count = await addReadings(userId);
-  console.log(`Added ${count} readings. Log in with ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
+  console.log(`Added ${count} readings`);
+  console.log(`Patient: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
+  console.log(`Doctor:  ${DOCTOR_EMAIL} / ${DEMO_PASSWORD}`);
 }
 
 seed()

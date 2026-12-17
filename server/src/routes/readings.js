@@ -1,10 +1,10 @@
 const express = require('express');
 const pool = require('../db/pool');
-const { requireAuth } = require('../middleware/auth');
+const { requireAuth, requireRole } = require('../middleware/auth');
 const { validateReading, SLOTS } = require('../utils/validateReading');
 
 const router = express.Router();
-router.use(requireAuth);
+router.use(requireAuth, requireRole('patient'));
 
 const MAX_PER_DAY = 4;
 const COLUMNS = 'id, reading_date AS date, slot, value';

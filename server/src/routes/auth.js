@@ -8,10 +8,12 @@ const router = express.Router();
 
 // Sends back the token with the basic user details
 function sendSession(res, status, user) {
-  const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: '7d' });
+  const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, {
+    expiresIn: '7d',
+  });
   res.status(status).json({
     token,
-    user: { id: user.id, name: user.name, email: user.email },
+    user: { id: user.id, name: user.name, email: user.email, role: user.role },
   });
 }
 
@@ -21,6 +23,7 @@ router.post('/register', async (req, res) => {
 
   const name = req.body.name.trim();
   const email = req.body.email.trim().toLowerCase();
+  const role = req.body.role || 'patient';
 
   const existing = await pool.query('SELECT id FROM users WHERE email = $1', [email]);
   if (existing.rows.length > 0) {
@@ -29,8 +32,8 @@ router.post('/register', async (req, res) => {
 
   const passwordHash = await bcrypt.hash(req.body.password, 10);
   const result = await pool.query(
-    'INSERT INTO users (name, email, password_hash) VALUES ($1, $2, $3) RETURNING *',
-    [name, email, passwordHash]
+    'INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, $4) RETURNING *',
+    [name, email, passwordHash, role]
   );
   sendSession(res, 201, result.rows[0]);
 });

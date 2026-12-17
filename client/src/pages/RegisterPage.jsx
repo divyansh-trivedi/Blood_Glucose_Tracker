@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../utils/api';
 
 export default function RegisterPage({ onLogin }) {
-  const [form, setForm] = useState({ name: '', email: '', password: '' });
+  const [form, setForm] = useState({ name: '', email: '', password: '', role: 'patient' });
   const [error, setError] = useState('');
 
   function handleChange(e) {
@@ -40,6 +40,12 @@ export default function RegisterPage({ onLogin }) {
           value={form.password}
           onChange={handleChange}
         />
+
+        <label htmlFor="role">I am a</label>
+        <select id="role" name="role" value={form.role} onChange={handleChange}>
+          <option value="patient">Patient</option>
+          <option value="doctor">Doctor</option>
+        </select>
 
         {error && <p className="error" role="alert">{error}</p>}
         <button type="submit">Sign up</button>

@@ -1,4 +1,7 @@
 const pool = require('../db/pool');
+const { isValidDate } = require('./dates');
+
+const REPORT_TYPES = ['daily', 'month-to-date', 'monthly'];
 
 // Works out the first and last day of a report for the selected date
 function getDateRange(type, date) {
@@ -39,6 +42,15 @@ async function buildReport(userId, type, date) {
   return { type, from, to, ...calculateStats(rows.map((row) => row.value)), readings: rows };
 }
 
-const REPORT_TYPES = ['daily', 'month-to-date', 'monthly'];
+// Used by both the patient and the doctor routes
+async function sendReport(req, res, userId) {
+  const { type } = req.params;
+  const { date } = req.query;
 
-module.exports = { getDateRange, calculateStats, buildReport, REPORT_TYPES };
+  if (!REPORT_TYPES.includes(type)) return res.status(404).json({ error: 'Unknown report.' });
+  if (!isValidDate(date)) return res.status(400).json({ error: 'Please select a valid date.' });
+
+  res.json(await buildReport(userId, type, date));
+}
+
+module.exports = { getDateRange, calculateStats, sendReport };
