@@ -4,7 +4,6 @@ const app = require('./app');
 const PORT = process.env.PORT || 4000;
 
 app.listen(PORT, (err) => {
-  // e.g. the port is already in use
-  if (err) throw err;
+  if (err) throw err; // e.g. port already in use
   console.log(`Server running on http://localhost:${PORT}`);
 });

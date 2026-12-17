@@ -17,6 +17,6 @@ CREATE TABLE IF NOT EXISTS readings (
     CHECK (slot IN ('morning', 'after_breakfast', 'after_lunch', 'after_dinner')),
   value INTEGER NOT NULL CHECK (value BETWEEN 40 AND 600),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  -- one reading per slot per day
-  CONSTRAINT readings_user_date_slot_key UNIQUE (user_id, reading_date, slot)
+  -- only one reading per slot per day
+  UNIQUE (user_id, reading_date, slot)
 );

@@ -1,10 +1,12 @@
+const fs = require('fs');
+const path = require('path');
 const pool = require('./pool');
-const createTables = require('./createTables');
 
-createTables()
-  .then(() => console.log('Tables are ready'))
-  .catch((err) => {
-    console.error('Could not create tables:', err.message);
-    process.exitCode = 1;
-  })
-  .finally(() => pool.end());
+async function setup() {
+  const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
+  await pool.query(schema);
+  console.log('Tables are ready');
+  await pool.end();
+}
+
+setup();
